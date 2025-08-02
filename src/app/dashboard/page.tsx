@@ -34,7 +34,7 @@ import { Label } from '@/components/ui/label';
 import { useToast } from "@/hooks/use-toast"
 import { importLinkedInProfile } from '@/ai/flows/import-linkedin-profile';
 import { suggestSkills } from '@/ai/flows/suggest-skills';
-import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Sparkles, Wand2, Linkedin, Share2, Eye, Code, Loader2, FileText, Paintbrush, Clapperboard, Monitor, BookOpen } from 'lucide-react';
+import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Sparkles, Wand2, Linkedin, Share2, Eye, Code, Loader2, FileText, Paintbrush, Clapperboard, Monitor, BookOpen, Palette, Star } from 'lucide-react';
 
 const initialResumeData: ResumeData = {
   personalDetails: {
@@ -95,7 +95,7 @@ export default function DashboardPage() {
         setResume(prev => ({ ...prev, education: newEducation }));
     };
 
-    const addEducation = () => {
+    addEducation = () => {
         setResume(prev => ({ ...prev, education: [...prev.education, { id: `edu${Date.now()}`, school: '', degree: '', dates: '', description: '' }] }));
     };
 
@@ -114,7 +114,7 @@ export default function DashboardPage() {
         }
     };
 
-    const handleTemplateChange = (template: 'modern' | 'classic' | 'creative' | 'minimalist' | 'technical' | 'academic') => {
+    const handleTemplateChange = (template: 'modern' | 'classic' | 'creative' | 'minimalist' | 'technical' | 'academic' | 'visual' | 'functional') => {
         setResume(prev => ({ ...prev, template }));
     };
 
@@ -359,6 +359,24 @@ export default function DashboardPage() {
                         </CardContent>
                         <p className="text-center font-medium pb-2">Academic</p>
                     </Card>
+                     <Card
+                        className={`cursor-pointer ${resume.template === 'visual' ? 'ring-2 ring-primary' : ''}`}
+                        onClick={() => handleTemplateChange('visual')}
+                    >
+                        <CardContent className="p-2">
+                            <Image src="https://placehold.co/400x565.png" alt="Visual Template" width={400} height={565} className="rounded-md" data-ai-hint="resume visual" />
+                        </CardContent>
+                        <p className="text-center font-medium pb-2">Visual</p>
+                    </Card>
+                     <Card
+                        className={`cursor-pointer ${resume.template === 'functional' ? 'ring-2 ring-primary' : ''}`}
+                        onClick={() => handleTemplateChange('functional')}
+                    >
+                        <CardContent className="p-2">
+                            <Image src="https://placehold.co/400x565.png" alt="Functional Template" width={400} height={565} className="rounded-md" data-ai-hint="resume functional" />
+                        </CardContent>
+                        <p className="text-center font-medium pb-2">Functional</p>
+                    </Card>
                 </div>
             </TabsContent>
         </Tabs>
@@ -517,7 +535,7 @@ export default function DashboardPage() {
                                         <h3 className="text-lg font-bold text-slate-800">{edu.school}</h3>
                                         <p className="font-semibold text-slate-600 text-sm">{edu.degree} | {edu.dates}</p>
                                         <ul className="list-disc pl-5 mt-1 text-sm text-slate-600">
-                                            {edu.description.split('\n').map((line, i) => line && <li key={i}>{line.replace(/^- /, '')}</li>)}
+                                            {exp.description.split('\n').map((line, i) => line && <li key={i}>{line.replace(/^- /, '')}</li>)}
                                         </ul>
                                     </div>
                                 ))}
@@ -673,6 +691,108 @@ export default function DashboardPage() {
                              <div className="columns-3 text-sm">
                                 {resume.skills.map(skill => <p key={skill}>{skill}</p>)}
                             </div>
+                        </section>
+                    </div>
+                )}
+                {/* Visual Template */}
+                {resume.template === 'visual' && (
+                    <div className="bg-slate-50">
+                        <header className="bg-primary/80 text-primary-foreground p-10 text-center">
+                             {resume.personalDetails.profilePicture &&
+                                <Image src={resume.personalDetails.profilePicture} alt={resume.personalDetails.name} width={120} height={120} className="rounded-full mb-4 inline-block border-4 border-white shadow-lg" data-ai-hint="person portrait" />
+                            }
+                            <h1 className="text-5xl font-bold">{resume.personalDetails.name}</h1>
+                            <p className="text-xl mt-2">{resume.personalDetails.jobTitle}</p>
+                        </header>
+                         <div className="p-8">
+                            <div className="grid grid-cols-3 gap-8">
+                                <div className="col-span-1">
+                                    <h2 className="font-bold text-primary uppercase tracking-widest text-lg mb-4 flex items-center gap-2"><User /> Contact</h2>
+                                     <div className="text-sm space-y-1 mb-6">
+                                        <p>{resume.personalDetails.email}</p>
+                                        <p>{resume.personalDetails.phone}</p>
+                                        <p>{resume.personalDetails.location}</p>
+                                        <a href={`https://${resume.personalDetails.linkedin}`} target="_blank" rel="noreferrer" className="text-primary hover:underline">{resume.personalDetails.linkedin}</a>
+                                    </div>
+                                    <h2 className="font-bold text-primary uppercase tracking-widest text-lg mb-4 flex items-center gap-2"><Sparkles /> Skills</h2>
+                                     <div className="flex flex-wrap gap-2">
+                                        {resume.skills.map(skill => <Badge key={skill} variant="secondary">{skill}</Badge>)}
+                                    </div>
+                                </div>
+                                 <div className="col-span-2">
+                                    <h2 className="font-bold text-primary uppercase tracking-widest text-lg mb-4">Summary</h2>
+                                    <p className="text-sm mb-6">{resume.personalDetails.summary}</p>
+
+                                    <h2 className="font-bold text-primary uppercase tracking-widest text-lg mb-4 flex items-center gap-2"><Briefcase/> Experience</h2>
+                                    {resume.experience.map(exp => (
+                                        <div key={exp.id} className="mb-4">
+                                            <h3 className="font-bold">{exp.title}</h3>
+                                            <p className="text-sm italic">{exp.company} | {exp.dates}</p>
+                                            <ul className="list-disc pl-5 mt-1 text-sm">
+                                                {exp.description.split('\n').map((line, i) => line && <li key={i}>{line.replace(/^- /, '')}</li>)}
+                                            </ul>
+                                        </div>
+                                    ))}
+
+                                    <h2 className="font-bold text-primary uppercase tracking-widest text-lg mb-4 flex items-center gap-2"><GraduationCap /> Education</h2>
+                                     {resume.education.map(edu => (
+                                        <div key={edu.id} className="mb-4">
+                                            <h3 className="font-bold">{edu.school}</h3>
+                                            <p className="text-sm italic">{edu.degree} | {edu.dates}</p>
+                                        </div>
+                                    ))}
+                                 </div>
+                            </div>
+                         </div>
+                    </div>
+                )}
+                 {/* Functional Template */}
+                {resume.template === 'functional' && (
+                    <div>
+                        <header className="text-center mb-8">
+                            <h1 className="text-4xl font-bold">{resume.personalDetails.name}</h1>
+                            <p className="text-xl mt-1">{resume.personalDetails.jobTitle}</p>
+                             <div className="flex justify-center text-xs gap-4 mt-2 text-slate-600">
+                                <span>{resume.personalDetails.email}</span>
+                                <span>{resume.personalDetails.phone}</span>
+                                <span>{resume.personalDetails.location}</span>
+                                <a href={`https://${resume.personalDetails.linkedin}`} target="_blank" rel="noreferrer" className="text-primary hover:underline">{resume.personalDetails.linkedin}</a>
+                            </div>
+                        </header>
+                         <section className="mb-6 text-center">
+                            <h2 className="text-xl font-bold border-b pb-2 mb-2 uppercase tracking-wider text-slate-700">Summary</h2>
+                            <p className="text-sm">{resume.personalDetails.summary}</p>
+                        </section>
+                        <section className="mb-6">
+                            <h2 className="text-xl font-bold border-b pb-2 mb-4 uppercase tracking-wider text-slate-700">Areas of Expertise</h2>
+                            <div className="columns-2 text-sm">
+                                {resume.skills.map(skill => (
+                                    <div key={skill} className="flex items-center gap-2 mb-1">
+                                        <Star size={14} className="text-primary" />
+                                        <span>{skill}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
+                        <section className="mb-6">
+                            <h2 className="text-xl font-bold border-b pb-2 mb-4 uppercase tracking-wider text-slate-700">Work History</h2>
+                            {resume.experience.map(exp => (
+                                <div key={exp.id} className="mb-4">
+                                    <h3 className="text-lg font-bold">{exp.title}</h3>
+                                    <p className="italic text-sm">{exp.company} | {exp.location} | {exp.dates}</p>
+                                    <ul className="list-disc pl-5 mt-1 text-sm text-slate-600">
+                                        {exp.description.split('\n').map((line, i) => line && <li key={i}>{line.replace(/^- /, '')}</li>)}
+                                    </ul>
+                                </div>
+                            ))}
+                        </section>
+                         <section>
+                            <h2 className="text-xl font-bold border-b pb-2 mb-4 uppercase tracking-wider text-slate-700">Education</h2>
+                            {resume.education.map(edu => (
+                                <div key={edu.id}>
+                                    <h3 className="text-lg font-bold">{edu.school} - <span className="italic font-normal">{edu.degree}</span> ({edu.dates})</h3>
+                                </div>
+                            ))}
                         </section>
                     </div>
                 )}
