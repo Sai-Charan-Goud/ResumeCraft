@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useId } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
 import type { ResumeData, Experience, Education } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -32,8 +34,7 @@ import { Label } from '@/components/ui/label';
 import { useToast } from "@/hooks/use-toast"
 import { importLinkedInProfile } from '@/ai/flows/import-linkedin-profile';
 import { suggestSkills } from '@/ai/flows/suggest-skills';
-import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Sparkles, Wand2, Linkedin, Share2, Eye, Code, Loader2 } from 'lucide-react';
-import Image from 'next/image';
+import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Sparkles, Wand2, Linkedin, Share2, Eye, Code, Loader2, FileText } from 'lucide-react';
 
 const initialResumeData: ResumeData = {
   personalDetails: {
@@ -497,3 +498,4 @@ export default function DashboardPage() {
     </div>
   );
 }
+
