@@ -88,13 +88,13 @@ export default function DashboardPage() {
                 useCORS: true,
                 backgroundColor: '#ffffff',
             });
-            const imgData = canvas.toDataURL('image/png');
+            const imgData = canvas.toDataURL('image/jpeg', 1.0);
             const pdf = new jsPDF({
                 orientation: 'portrait',
                 unit: 'px',
                 format: [canvas.width, canvas.height]
             });
-            pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+            pdf.addImage(imgData, 'JPEG', 0, 0, canvas.width, canvas.height);
             pdf.save(`Rezyme_${resume.personalDetails.name.replace(' ', '_')}.pdf`);
             toast({ title: 'Success', description: 'Your resume has been downloaded.' });
         } catch (error) {
