@@ -41,7 +41,7 @@ import { Label } from '@/components/ui/label';
 import { useToast } from "@/hooks/use-toast"
 import { importLinkedInProfile } from '@/ai/flows/import-linkedin-profile';
 import { suggestSkills } from '@/ai/flows/suggest-skills';
-import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Sparkles, Wand2, Linkedin, Share2, Eye, Code, Loader2, FileText, Download, Trophy, Star, ChevronDown, FileCode, FileWord } from 'lucide-react';
+import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Sparkles, Wand2, Linkedin, Share2, Eye, Code, Loader2, FileText, Download, Trophy, Star, ChevronDown, FileCode } from 'lucide-react';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 
@@ -1109,7 +1109,7 @@ export default function DashboardPage() {
                                     <span>HTML</span>
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={handleDownloadDoc}>
-                                    <FileWord className="mr-2 h-4 w-4" />
+                                    <FileText className="mr-2 h-4 w-4" />
                                     <span>DOC</span>
                                 </DropdownMenuItem>
                             </DropdownMenuContent>
