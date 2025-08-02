@@ -90,12 +90,34 @@ export default function DashboardPage() {
                 backgroundColor: '#ffffff',
             });
             const imgData = canvas.toDataURL('image/jpeg', 1.0);
+            
             const pdf = new jsPDF({
                 orientation: 'portrait',
-                unit: 'px',
-                format: [canvas.width, canvas.height]
+                unit: 'pt',
+                format: 'a4'
             });
-            pdf.addImage(imgData, 'JPEG', 0, 0, canvas.width, canvas.height);
+
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            const pdfHeight = pdf.internal.pageSize.getHeight();
+            const canvasWidth = canvas.width;
+            const canvasHeight = canvas.height;
+            const canvasAspectRatio = canvasWidth / canvasHeight;
+            const pdfAspectRatio = pdfWidth / pdfHeight;
+
+            let finalWidth, finalHeight;
+
+            if (canvasAspectRatio > pdfAspectRatio) {
+                finalWidth = pdfWidth;
+                finalHeight = pdfWidth / canvasAspectRatio;
+            } else {
+                finalHeight = pdfHeight;
+                finalWidth = pdfHeight * canvasAspectRatio;
+            }
+            
+            const x = (pdfWidth - finalWidth) / 2;
+            const y = (pdfHeight - finalHeight) / 2;
+            
+            pdf.addImage(imgData, 'JPEG', x, y, finalWidth, finalHeight);
             pdf.save(`Rezyme_${resume.personalDetails.name.replace(' ', '_')}.pdf`);
             toast({ title: 'Success', description: 'Your resume has been downloaded.' });
         } catch (error) {
@@ -1044,3 +1066,5 @@ export default function DashboardPage() {
         </div>
     );
 }
+
+    
