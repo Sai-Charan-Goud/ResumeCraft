@@ -253,6 +253,10 @@ export default function DashboardPage() {
         }
     };
 
+    const removeSkill = (skillToRemove: string) => {
+        handleSkillsChange(resume.skills.filter(skill => skill !== skillToRemove));
+    };
+
     const handleTemplateChange = (template: 'modern' | 'classic' | 'creative' | 'minimalist' | 'technical' | 'academic' | 'visual' | 'functional') => {
         setResume(prev => ({ ...prev, template }));
     };
@@ -335,10 +339,6 @@ export default function DashboardPage() {
             handleSuggestSkills();
             hasFetchedSkills.current = true;
         }
-    };
-
-    const removeSkill = (skillToRemove: string) => {
-        handleSkillsChange(resume.skills.filter(skill => skill !== skillToRemove));
     };
 
     const Editor = () => (
@@ -1147,5 +1147,3 @@ export default function DashboardPage() {
         </div>
     );
 }
-
-    
