@@ -164,7 +164,7 @@ export default function DashboardPage() {
     
     const addSkill = (skill: string) => {
         if (skill && !resume.skills.includes(skill)) {
-          handleSkillsChange([...resume.skills, skill]);
+          setResume(prev => ({ ...prev, skills: [...prev.skills, skill] }));
         }
     };
 
