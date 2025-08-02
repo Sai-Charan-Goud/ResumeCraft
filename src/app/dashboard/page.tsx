@@ -181,43 +181,47 @@ export default function DashboardPage() {
         try {
             const profileData = await importLinkedInProfile({ linkedinProfileUrl: linkedInUrl });
 
-            const newResumeData: Partial<ResumeData> = {};
-            if (profileData.personalDetails) {
-                newResumeData.personalDetails = {
-                    ...resume.personalDetails,
-                    name: profileData.personalDetails.name || resume.personalDetails.name,
-                    jobTitle: profileData.personalDetails.name ? '' : resume.personalDetails.jobTitle,
-                    email: profileData.personalDetails.email || resume.personalDetails.email,
-                    phone: profileData.personalDetails.phone || resume.personalDetails.phone,
-                    location: profileData.personalDetails.location || resume.personalDetails.location,
-                    linkedin: profileData.personalDetails.linkedinProfileUrl || resume.personalDetails.linkedin,
+            setResume(prev => {
+                const newResume = { ...prev };
+                if (profileData.personalDetails) {
+                    newResume.personalDetails = {
+                        ...prev.personalDetails,
+                        name: profileData.personalDetails.name || prev.personalDetails.name,
+                        email: profileData.personalDetails.email || prev.personalDetails.email,
+                        phone: profileData.personalDetails.phone || prev.personalDetails.phone,
+                        location: profileData.personalDetails.location || prev.personalDetails.location,
+                        linkedin: profileData.personalDetails.linkedinProfileUrl || prev.personalDetails.linkedin,
+                    };
                 }
-            }
-            if (profileData.experience) {
-                newResumeData.experience = profileData.experience.map((exp, i) => ({
-                    id: `exp_import_${i}`,
-                    title: exp.title || '',
-                    company: exp.company || '',
-                    dates: exp.dates || '',
-                    location: exp.location || '',
-                    description: exp.description || ''
-                }));
-            }
-            if (profileData.education) {
-                newResumeData.education = profileData.education.map((edu, i) => ({
-                    id: `edu_import_${i}`,
-                    school: edu.school || '',
-                    degree: edu.degree || '',
-                    dates: edu.dates || '',
-                    description: edu.description || ''
-                }));
-            }
-            if (profileData.skills) {
-                newResumeData.skills = profileData.skills;
-            }
-            setResume(prev => ({ ...prev, ...newResumeData }));
+                if (profileData.experience && profileData.experience.length > 0) {
+                    newResume.experience = profileData.experience.map((exp, i) => ({
+                        id: `exp_import_${i}`,
+                        title: exp.title || '',
+                        company: exp.company || '',
+                        dates: exp.dates || '',
+                        location: exp.location || '',
+                        description: exp.description || ''
+                    }));
+                }
+                if (profileData.education && profileData.education.length > 0) {
+                    newResume.education = profileData.education.map((edu, i) => ({
+                        id: `edu_import_${i}`,
+                        school: edu.school || '',
+                        degree: edu.degree || '',
+                        dates: edu.dates || '',
+                        description: edu.description || ''
+                    }));
+                }
+                if (profileData.skills && profileData.skills.length > 0) {
+                    newResume.skills = [...new Set([...prev.skills, ...profileData.skills])];
+                }
+
+                return newResume;
+            });
+
             toast({ title: 'Success', description: 'Profile data imported successfully!' });
         } catch (error) {
+            console.error(error);
             toast({ variant: 'destructive', title: 'Import Failed', description: 'Could not import data from the provided URL.' });
         } finally {
             setLoading(prev => ({ ...prev, linkedIn: false }));
