@@ -30,12 +30,18 @@ import {
   DialogDescription,
   DialogFooter
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 import { useToast } from "@/hooks/use-toast"
 import { importLinkedInProfile } from '@/ai/flows/import-linkedin-profile';
 import { suggestSkills } from '@/ai/flows/suggest-skills';
-import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Sparkles, Wand2, Linkedin, Share2, Eye, Code, Loader2, FileText, Download, Trophy, Star } from 'lucide-react';
+import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Sparkles, Wand2, Linkedin, Share2, Eye, Code, Loader2, FileText, Download, Trophy, Star, ChevronDown, FileCode, FileWord } from 'lucide-react';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 
@@ -75,7 +81,7 @@ export default function DashboardPage() {
     const previewRef = useRef<HTMLDivElement>(null);
     const hasFetchedSkills = useRef(false);
 
-    const handleDownload = async () => {
+     const handleDownloadPdf = async () => {
         const previewElement = previewRef.current;
         if (!previewElement) {
             toast({ variant: 'destructive', title: 'Error', description: 'Could not find resume preview to download.' });
@@ -86,7 +92,7 @@ export default function DashboardPage() {
         try {
             const canvas = await html2canvas(previewElement, {
                 scale: 2,
-                useCORS: true, 
+                useCORS: true,
                 backgroundColor: '#ffffff',
             });
             const imgData = canvas.toDataURL('image/jpeg', 1.0);
@@ -118,14 +124,70 @@ export default function DashboardPage() {
             const y = (pdfHeight - finalHeight) / 2;
             
             pdf.addImage(imgData, 'JPEG', x, y, finalWidth, finalHeight);
-            pdf.save(`Rezyme_${resume.personalDetails.name.replace(' ', '_')}.pdf`);
-            toast({ title: 'Success', description: 'Your resume has been downloaded.' });
+            pdf.save(`Rezyme_${resume.personalDetails.name.replace(/\s+/g, '_')}.pdf`);
+            toast({ title: 'Success', description: 'Your resume PDF has been downloaded.' });
         } catch (error) {
             console.error(error);
             toast({ variant: 'destructive', title: 'Download Failed', description: 'An error occurred while generating the PDF.' });
         } finally {
             setLoading(prev => ({ ...prev, download: false }));
         }
+    };
+
+    const handleDownloadHtml = () => {
+        const previewElement = previewRef.current;
+        if (!previewElement) {
+             toast({ variant: 'destructive', title: 'Error', description: 'Could not find resume preview to download.' });
+            return;
+        }
+        const htmlContent = `
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>Resume - ${resume.personalDetails.name}</title>
+                <script src="https://cdn.tailwindcss.com"></script>
+                <style>
+                    body { font-family: sans-serif; }
+                </style>
+            </head>
+            <body>
+                ${previewElement.innerHTML}
+            </body>
+            </html>
+        `;
+        const blob = new Blob([htmlContent], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Rezyme_${resume.personalDetails.name.replace(/\s+/g, '_')}.html`;
+        a.click();
+        URL.revokeObjectURL(url);
+        toast({ title: 'Success', description: 'Your resume HTML has been downloaded.' });
+    };
+
+    const handleDownloadDoc = () => {
+        const previewElement = previewRef.current;
+        if (!previewElement) {
+            toast({ variant: 'destructive', title: 'Error', description: 'Could not find resume preview to download.' });
+            return;
+        }
+        const htmlContent = `
+            <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+            <head><meta charset='utf-8'><title>Resume - ${resume.personalDetails.name}</title></head>
+            <body>${previewElement.innerHTML}</body>
+            </html>
+        `;
+
+        const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Rezyme_${resume.personalDetails.name.replace(/\s+/g, '_')}.doc`;
+        a.click();
+        URL.revokeObjectURL(url);
+        toast({ title: 'Success', description: 'Your resume DOC has been downloaded.' });
     };
     
     const handlePersonalDetailsChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -1030,9 +1092,28 @@ export default function DashboardPage() {
                         >
                             <Share2 className="mr-2" size={16} /> Share
                         </Button>
-                        <Button onClick={handleDownload} disabled={loading.download}>
-                            {loading.download ? <Loader2 className="animate-spin" /> : <><Download className="mr-2" size={16} />Download</>}
-                        </Button>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button disabled={loading.download}>
+                                    {loading.download ? <Loader2 className="animate-spin" /> : <><Download className="mr-2" size={16} />Download</>}
+                                    <ChevronDown className="ml-2 h-4 w-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuItem onClick={handleDownloadPdf}>
+                                    <FileText className="mr-2 h-4 w-4" />
+                                    <span>PDF</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={handleDownloadHtml}>
+                                    <FileCode className="mr-2 h-4 w-4" />
+                                    <span>HTML</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={handleDownloadDoc}>
+                                    <FileWord className="mr-2 h-4 w-4" />
+                                    <span>DOC</span>
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
                     </div>
                 </div>
             </header>
