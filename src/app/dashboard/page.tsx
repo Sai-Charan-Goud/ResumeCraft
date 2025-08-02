@@ -95,7 +95,7 @@ export default function DashboardPage() {
         setResume(prev => ({ ...prev, education: newEducation }));
     };
 
-    addEducation = () => {
+    const addEducation = () => {
         setResume(prev => ({ ...prev, education: [...prev.education, { id: `edu${Date.now()}`, school: '', degree: '', dates: '', description: '' }] }));
     };
 
@@ -535,7 +535,7 @@ export default function DashboardPage() {
                                         <h3 className="text-lg font-bold text-slate-800">{edu.school}</h3>
                                         <p className="font-semibold text-slate-600 text-sm">{edu.degree} | {edu.dates}</p>
                                         <ul className="list-disc pl-5 mt-1 text-sm text-slate-600">
-                                            {exp.description.split('\n').map((line, i) => line && <li key={i}>{line.replace(/^- /, '')}</li>)}
+                                            {edu.description.split('\n').map((line, i) => line && <li key={i}>{line.replace(/^- /, '')}</li>)}
                                         </ul>
                                     </div>
                                 ))}
