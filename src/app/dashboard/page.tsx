@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from 'react';
@@ -84,8 +85,8 @@ export default function DashboardPage() {
         setLoading(prev => ({ ...prev, download: true }));
         try {
             const canvas = await html2canvas(previewElement, {
-                scale: 2, // Higher scale for better quality
-                useCORS: true,
+                scale: 2,
+                useCORS: true, 
                 backgroundColor: '#ffffff',
             });
             const imgData = canvas.toDataURL('image/jpeg', 1.0);
