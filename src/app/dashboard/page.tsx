@@ -34,7 +34,7 @@ import { Label } from '@/components/ui/label';
 import { useToast } from "@/hooks/use-toast"
 import { importLinkedInProfile } from '@/ai/flows/import-linkedin-profile';
 import { suggestSkills } from '@/ai/flows/suggest-skills';
-import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Sparkles, Wand2, Linkedin, Share2, Eye, Code, Loader2, FileText, Download } from 'lucide-react';
+import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Sparkles, Wand2, Linkedin, Share2, Eye, Code, Loader2, FileText, Download, Trophy, Star } from 'lucide-react';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 
@@ -58,6 +58,9 @@ const initialResumeData: ResumeData = {
     { id: 'edu1', school: 'University of Technology', degree: 'M.S. in Computer Science', dates: '2016 - 2018', description: '- Graduated with honors.\n- Thesis on machine learning algorithms.' },
   ],
   skills: ['JavaScript', 'React', 'Node.js', 'TypeScript', 'Cloud Computing', 'CI/CD'],
+  awardsAndCertifications: [
+      { id: 'award1', name: 'Cloud Certified Professional', issuer: 'Google Cloud', date: '2022', description: 'Certified in architecting and managing solutions on Google Cloud.'}
+  ],
   template: 'modern',
 };
 
@@ -138,6 +141,22 @@ export default function DashboardPage() {
     const removeEducation = (index: number) => {
         const newEducation = resume.education.filter((_, i) => i !== index);
         setResume(prev => ({ ...prev, education: newEducation }));
+    };
+
+    const handleAwardOrCertificationChange = (index: number, e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        const { name, value } = e.target;
+        const newItems = [...resume.awardsAndCertifications];
+        newItems[index] = { ...newItems[index], [name]: value };
+        setResume(prev => ({ ...prev, awardsAndCertifications: newItems }));
+    };
+
+    const addAwardOrCertification = () => {
+        setResume(prev => ({ ...prev, awardsAndCertifications: [...prev.awardsAndCertifications, { id: `award${Date.now()}`, name: '', issuer: '', date: '', description: '' }] }));
+    };
+
+    const removeAwardOrCertification = (index: number) => {
+        const newItems = resume.awardsAndCertifications.filter((_, i) => i !== index);
+        setResume(prev => ({ ...prev, awardsAndCertifications: newItems }));
     };
 
     const handleSkillsChange = (newSkills: string[]) => {
@@ -287,6 +306,26 @@ export default function DashboardPage() {
                                 </Card>
                             ))}
                             <Button variant="outline" onClick={addEducation}><PlusCircle className="mr-2" size={16} /> Add Education</Button>
+                        </AccordionContent>
+                    </AccordionItem>
+                    
+                    <AccordionItem value="awards">
+                        <AccordionTrigger><div className="flex items-center gap-2"><Trophy /> Awards & Certifications</div></AccordionTrigger>
+                        <AccordionContent className="space-y-4 p-1">
+                            {resume.awardsAndCertifications.map((item, index) => (
+                                <Card key={item.id}>
+                                    <CardContent className="p-4 space-y-2 relative">
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <Input name="name" placeholder="Award or Certification Name" value={item.name} onChange={(e) => handleAwardOrCertificationChange(index, e)} />
+                                            <Input name="issuer" placeholder="Issuing Organization" value={item.issuer} onChange={(e) => handleAwardOrCertificationChange(index, e)} />
+                                            <Input name="date" placeholder="Date (e.g., 2023)" value={item.date} onChange={(e) => handleAwardOrCertificationChange(index, e)} />
+                                        </div>
+                                        <Textarea name="description" placeholder="Description" value={item.description} onChange={(e) => handleAwardOrCertificationChange(index, e)} rows={2} />
+                                        <Button variant="ghost" size="icon" className="absolute top-2 right-2 text-muted-foreground hover:text-destructive" onClick={() => removeAwardOrCertification(index)}><Trash2 size={16} /></Button>
+                                    </CardContent>
+                                </Card>
+                            ))}
+                            <Button variant="outline" onClick={addAwardOrCertification}><PlusCircle className="mr-2" size={16} /> Add Item</Button>
                         </AccordionContent>
                     </AccordionItem>
 
@@ -467,6 +506,16 @@ export default function DashboardPage() {
                                 </div>
                             ))}
                         </section>
+                        <section className="mb-6">
+                            <h2 className="text-2xl font-semibold border-b-2 border-primary pb-2 mb-4 text-slate-700">Awards & Certifications</h2>
+                            {resume.awardsAndCertifications.map(award => (
+                                <div key={award.id} className="mb-4">
+                                    <h3 className="text-lg font-bold text-slate-800">{award.name}</h3>
+                                    <p className="font-semibold text-slate-600">{award.issuer} | {award.date}</p>
+                                    <p className="text-sm text-slate-600">{award.description}</p>
+                                </div>
+                            ))}
+                        </section>
                         <section>
                             <h2 className="text-2xl font-semibold border-b-2 border-primary pb-2 mb-4 text-slate-700">Skills</h2>
                             <div className="flex flex-wrap gap-2">
@@ -513,6 +562,15 @@ export default function DashboardPage() {
                                 <ul className="list-disc pl-5 mt-1 text-sm">
                                     {edu.description.split('\n').map((line, i) => line && <li key={i}>{line.replace(/^- /, '')}</li>)}
                                 </ul>
+                            </div>
+                        ))}
+                        <hr className="my-6" />
+                        <h2 className="text-2xl font-bold tracking-widest text-center mb-4">AWARDS & CERTIFICATIONS</h2>
+                        {resume.awardsAndCertifications.map(award => (
+                            <div key={award.id} className="mb-4 text-center">
+                                <h3 className="text-lg font-bold">{award.name}</h3>
+                                <p>{award.issuer} ({award.date})</p>
+                                <p className="text-sm italic">{award.description}</p>
                             </div>
                         ))}
                         <hr className="my-6" />
@@ -576,6 +634,16 @@ export default function DashboardPage() {
                                     </div>
                                 ))}
                             </section>
+                            <section className="mt-6">
+                                <h2 className="text-2xl font-bold text-slate-700 mb-4 flex items-center gap-2"><Trophy className="text-primary"/> Awards & Certifications</h2>
+                                {resume.awardsAndCertifications.map(award => (
+                                    <div key={award.id} className="mb-4">
+                                        <h3 className="text-lg font-bold text-slate-800">{award.name}</h3>
+                                        <p className="font-semibold text-slate-600 text-sm">{award.issuer} | {award.date}</p>
+                                        <p className="text-sm text-slate-600">{award.description}</p>
+                                    </div>
+                                ))}
+                            </section>
                         </div>
                     </div>
                 )}
@@ -618,6 +686,15 @@ export default function DashboardPage() {
                                         <h4 className="font-semibold text-lg">{edu.school}</h4>
                                         <p className="text-md">{edu.degree}</p>
                                         <p className="text-xs text-muted-foreground">{edu.dates}</p>
+                                    </div>
+                                ))}
+                                <hr className="my-6" />
+                                <h3 className="font-bold tracking-widest uppercase text-sm mb-4">Awards & Certs</h3>
+                                {resume.awardsAndCertifications.map(award => (
+                                    <div key={award.id} className="mb-4">
+                                        <h4 className="font-semibold text-lg">{award.name}</h4>
+                                        <p className="text-md">{award.issuer}</p>
+                                        <p className="text-xs text-muted-foreground">{award.date}</p>
                                     </div>
                                 ))}
                                 <hr className="my-6" />
@@ -674,6 +751,15 @@ export default function DashboardPage() {
                                 </div>
                             ))}
                         </section>
+                        <section className="mt-6">
+                            <h2 className="text-lg font-bold uppercase text-primary mb-2">// AWARDS</h2>
+                            {resume.awardsAndCertifications.map(award => (
+                                <div key={award.id} className="mb-4">
+                                    <h3 className="text-md font-bold text-slate-800">{award.name} - {award.issuer} ({award.date})</h3>
+                                    <p className="pl-5 before:content-['>_'] before:mr-2">{award.description}</p>
+                                </div>
+                            ))}
+                        </section>
                     </div>
                 )}
                 {/* Academic Template */}
@@ -722,6 +808,20 @@ export default function DashboardPage() {
                             ))}
                         </section>
 
+                        <section className="mb-6">
+                            <h2 className="text-xl font-bold border-b-2 border-slate-300 pb-1 mb-2">Awards and Certifications</h2>
+                            {resume.awardsAndCertifications.map(award => (
+                                <div key={award.id} className="mb-3">
+                                    <div className="flex justify-between">
+                                        <h3 className="font-bold text-slate-800">{award.name}</h3>
+                                        <p className="text-sm">{award.date}</p>
+                                    </div>
+                                    <p className="italic">{award.issuer}</p>
+                                    <p className="text-sm text-slate-600 mt-1">{award.description}</p>
+                                </div>
+                            ))}
+                        </section>
+
                         <section>
                             <h2 className="text-xl font-bold border-b-2 border-slate-300 pb-1 mb-2">Skills</h2>
                              <div className="columns-3 text-sm">
@@ -753,6 +853,15 @@ export default function DashboardPage() {
                                     <h2 className="font-bold text-primary uppercase tracking-widest text-lg mb-4 flex items-center gap-2"><Sparkles /> Skills</h2>
                                      <div className="flex flex-wrap gap-2">
                                         {resume.skills.map(skill => <Badge key={skill} variant="secondary">{skill}</Badge>)}
+                                    </div>
+                                    <h2 className="font-bold text-primary uppercase tracking-widest text-lg mb-4 mt-6 flex items-center gap-2"><Trophy /> Awards</h2>
+                                     <div className="space-y-2">
+                                        {resume.awardsAndCertifications.map(award => (
+                                            <div key={award.id} className="text-sm">
+                                                <h3 className="font-bold">{award.name}</h3>
+                                                <p className="text-xs italic">{award.issuer} - {award.date}</p>
+                                            </div>
+                                        ))}
                                     </div>
                                 </div>
                                  <div className="col-span-2">
@@ -809,6 +918,16 @@ export default function DashboardPage() {
                                     </div>
                                 ))}
                             </div>
+                        </section>
+                        <section className="mb-6">
+                            <h2 className="text-xl font-bold border-b pb-2 mb-4 uppercase tracking-wider text-slate-700">Key Accomplishments / Awards</h2>
+                            {resume.awardsAndCertifications.map(award => (
+                                <div key={award.id} className="mb-2">
+                                    <h3 className="text-lg font-bold flex items-center gap-2"> <Trophy size={16} className="text-primary"/> {award.name}</h3>
+                                    <p className="text-sm italic pl-8">{award.issuer} - {award.date}</p>
+                                    <p className="text-sm pl-8">{award.description}</p>
+                                </div>
+                            ))}
                         </section>
                         <section className="mb-6">
                             <h2 className="text-xl font-bold border-b pb-2 mb-4 uppercase tracking-wider text-slate-700">Work History</h2>

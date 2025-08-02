@@ -26,10 +26,19 @@ export interface Education {
   description: string;
 }
 
+export interface AwardOrCertification {
+  id: string;
+  name: string;
+  issuer: string;
+  date: string;
+  description: string;
+}
+
 export interface ResumeData {
   personalDetails: PersonalDetails;
   experience: Experience[];
   education: Education[];
   skills: string[];
+  awardsAndCertifications: AwardOrCertification[];
   template: 'modern' | 'classic' | 'creative' | 'minimalist' | 'technical' | 'academic' | 'visual' | 'functional';
 }
