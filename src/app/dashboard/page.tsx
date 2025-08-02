@@ -85,7 +85,6 @@ export default function DashboardPage() {
         try {
             const canvas = await html2canvas(previewElement, {
                 scale: 2, // Higher scale for better quality
-                allowTaint: true,
                 useCORS: true,
                 backgroundColor: '#ffffff',
             });
@@ -1027,5 +1026,3 @@ export default function DashboardPage() {
         </div>
     );
 }
-
-    
