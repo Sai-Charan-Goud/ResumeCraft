@@ -31,5 +31,5 @@ export interface ResumeData {
   experience: Experience[];
   education: Education[];
   skills: string[];
-  template: 'modern' | 'classic' | 'creative' | 'minimalist';
+  template: 'modern' | 'classic' | 'creative' | 'minimalist' | 'technical' | 'academic';
 }
