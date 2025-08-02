@@ -83,8 +83,8 @@ export default function DashboardPage() {
             const canvas = await html2canvas(previewElement, {
                 scale: 2, // Higher scale for better quality
                 allowTaint: true,
-                useCORS: true, 
-                backgroundColor: '#ffffff'
+                useCORS: true,
+                backgroundColor: '#ffffff',
             });
             const imgData = canvas.toDataURL('image/png');
             const pdf = new jsPDF({
