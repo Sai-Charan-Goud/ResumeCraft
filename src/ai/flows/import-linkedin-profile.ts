@@ -5,7 +5,7 @@
  *
  * - importLinkedInProfile - A function that handles importing data from a LinkedIn profile URL.
  * - ImportLinkedInProfileInput - The input type for the importLinkedInProfile function.
- * - ImportLinkedInProfileOutput - The return type for the importLinkedInProfile function.
+ * - ImportLinkedInProfileOutput - The return type for the importLinkedIn-profile function.
  */
 
 import {ai} from '@/ai/genkit';
@@ -22,10 +22,10 @@ export type ImportLinkedInProfileInput = z.infer<typeof ImportLinkedInProfileInp
 const ImportLinkedInProfileOutputSchema = z.object({
   personalDetails: z.object({
     name: z.string().optional().describe('The name of the person.'),
-    email: z.string().email().optional().describe('The email address of the person.'),
+    email: z.string().optional().describe('The email address of the person.'),
     phone: z.string().optional().describe('The phone number of the person.'),
     location: z.string().optional().describe('The location of the person.'),
-    linkedinProfileUrl: z.string().url().optional().describe('The linkedin profile URL of the person.'),
+    linkedinProfileUrl: z.string().optional().describe('The linkedin profile URL of the person.'),
   }).optional().describe('Personal details extracted from the LinkedIn profile.'),
   education: z.array(z.object({
     school: z.string().optional().describe('The name of the school.'),
