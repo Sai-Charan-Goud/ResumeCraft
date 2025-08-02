@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import type { ResumeData } from '@/lib/types';
@@ -34,7 +34,10 @@ import { Label } from '@/components/ui/label';
 import { useToast } from "@/hooks/use-toast"
 import { importLinkedInProfile } from '@/ai/flows/import-linkedin-profile';
 import { suggestSkills } from '@/ai/flows/suggest-skills';
-import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Sparkles, Wand2, Linkedin, Share2, Eye, Code, Loader2, FileText, Paintbrush, Clapperboard, Monitor, BookOpen, Palette, Star } from 'lucide-react';
+import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Sparkles, Wand2, Linkedin, Share2, Eye, Code, Loader2, FileText, Paintbrush, Clapperboard, Monitor, BookOpen, Palette, Star, Download } from 'lucide-react';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
+
 
 const initialResumeData: ResumeData = {
   personalDetails: {
@@ -61,11 +64,43 @@ const initialResumeData: ResumeData = {
 export default function DashboardPage() {
     const [resume, setResume] = useState<ResumeData>(initialResumeData);
     const [view, setView] = useState<'editor' | 'preview'>('editor');
-    const [loading, setLoading] = useState({ linkedIn: false, skills: false });
+    const [loading, setLoading] = useState({ linkedIn: false, skills: false, download: false });
     const [linkedInUrl, setLinkedInUrl] = useState('');
     const [skillJobTitle, setSkillJobTitle] = useState('');
     const [suggestedSkills, setSuggestedSkills] = useState<string[]>([]);
     const { toast } = useToast();
+    const previewRef = useRef<HTMLDivElement>(null);
+
+    const handleDownload = async () => {
+        const previewElement = previewRef.current;
+        if (!previewElement) {
+            toast({ variant: 'destructive', title: 'Error', description: 'Could not find resume preview to download.' });
+            return;
+        }
+
+        setLoading(prev => ({ ...prev, download: true }));
+        try {
+            const canvas = await html2canvas(previewElement, {
+                scale: 2, // Higher scale for better quality
+                useCORS: true,
+                backgroundColor: '#ffffff'
+            });
+            const imgData = canvas.toDataURL('image/png');
+            const pdf = new jsPDF({
+                orientation: 'portrait',
+                unit: 'px',
+                format: [canvas.width, canvas.height]
+            });
+            pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+            pdf.save(`Rezyme_${resume.personalDetails.name.replace(' ', '_')}.pdf`);
+            toast({ title: 'Success', description: 'Your resume has been downloaded.' });
+        } catch (error) {
+            console.error(error);
+            toast({ variant: 'destructive', title: 'Download Failed', description: 'An error occurred while generating the PDF.' });
+        } finally {
+            setLoading(prev => ({ ...prev, download: false }));
+        }
+    };
     
     const handlePersonalDetailsChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
@@ -384,7 +419,7 @@ export default function DashboardPage() {
 
     const Preview = () => (
         <Card className="w-full aspect-[8.5/11] overflow-y-auto shadow-lg">
-            <div className="p-8 bg-white text-black font-sans">
+            <div ref={previewRef} className="p-8 bg-white text-black font-sans">
                 {/* Modern Template */}
                 {resume.template === 'modern' && (
                     <div>
@@ -835,6 +870,9 @@ export default function DashboardPage() {
                             onClick={() => toast({ title: 'Link Copied!', description: `Public resume link for ${resume.personalDetails.name} copied to clipboard.` })}
                         >
                             <Share2 className="mr-2" size={16} /> Share
+                        </Button>
+                        <Button onClick={handleDownload} disabled={loading.download}>
+                            {loading.download ? <Loader2 className="animate-spin" /> : <><Download className="mr-2" size={16} />Download</>}
                         </Button>
                     </div>
                 </div>
