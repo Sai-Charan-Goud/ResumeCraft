@@ -82,7 +82,8 @@ export default function DashboardPage() {
         try {
             const canvas = await html2canvas(previewElement, {
                 scale: 2, // Higher scale for better quality
-                useCORS: true,
+                allowTaint: true,
+                useCORS: true, 
                 backgroundColor: '#ffffff'
             });
             const imgData = canvas.toDataURL('image/png');
