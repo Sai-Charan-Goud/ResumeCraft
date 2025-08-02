@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import type { ResumeData } from '@/lib/types';
@@ -69,10 +69,10 @@ export default function DashboardPage() {
     const [view, setView] = useState<'editor' | 'preview'>('editor');
     const [loading, setLoading] = useState({ linkedIn: false, skills: false, download: false });
     const [linkedInUrl, setLinkedInUrl] = useState('');
-    const [skillJobTitle, setSkillJobTitle] = useState('');
     const [suggestedSkills, setSuggestedSkills] = useState<string[]>([]);
     const { toast } = useToast();
     const previewRef = useRef<HTMLDivElement>(null);
+    const hasFetchedSkills = useRef(false);
 
     const handleDownload = async () => {
         const previewElement = previewRef.current;
@@ -186,6 +186,7 @@ export default function DashboardPage() {
                 newResumeData.personalDetails = {
                     ...resume.personalDetails,
                     name: profileData.personalDetails.name || resume.personalDetails.name,
+                    jobTitle: profileData.personalDetails.name ? '' : resume.personalDetails.jobTitle,
                     email: profileData.personalDetails.email || resume.personalDetails.email,
                     phone: profileData.personalDetails.phone || resume.personalDetails.phone,
                     location: profileData.personalDetails.location || resume.personalDetails.location,
@@ -223,20 +224,27 @@ export default function DashboardPage() {
         }
     };
 
-    const handleSuggestSkills = async () => {
-        if (!skillJobTitle) {
-            toast({ variant: 'destructive', title: 'Error', description: 'Please enter a job title.' });
+    const handleSuggestSkills = useCallback(async () => {
+        const jobTitle = resume.personalDetails.jobTitle;
+        if (!jobTitle) {
+            toast({ variant: 'destructive', title: 'No Job Title', description: 'Please enter a job title in your personal details to get skill suggestions.' });
             return;
         }
         setLoading(prev => ({ ...prev, skills: true }));
         try {
-            const result = await suggestSkills({ jobTitle: skillJobTitle });
+            const result = await suggestSkills({ jobTitle });
             setSuggestedSkills(result.skills);
-            toast({ title: 'Skills Suggested', description: 'Click on a skill to add it to your resume.' });
         } catch (error) {
             toast({ variant: 'destructive', title: 'Suggestion Failed', description: 'Could not suggest skills for this job title.' });
         } finally {
             setLoading(prev => ({ ...prev, skills: false }));
+        }
+    }, [resume.personalDetails.jobTitle, toast]);
+
+    const handleAccordionChange = (value: string) => {
+        if (value === 'skills' && !hasFetchedSkills.current) {
+            handleSuggestSkills();
+            hasFetchedSkills.current = true;
         }
     };
 
@@ -251,7 +259,7 @@ export default function DashboardPage() {
                 <TabsTrigger value="template">Template</TabsTrigger>
             </TabsList>
             <TabsContent value="editor">
-                <Accordion type="single" collapsible defaultValue="personal" className="w-full">
+                <Accordion type="single" collapsible onValueChange={handleAccordionChange} defaultValue="personal" className="w-full">
                     <AccordionItem value="personal">
                         <AccordionTrigger><div className="flex items-center gap-2"><User /> Personal Details</div></AccordionTrigger>
                         <AccordionContent className="space-y-4 p-1">
@@ -356,21 +364,26 @@ export default function DashboardPage() {
                                     <CardTitle className="text-base flex items-center gap-2"><Wand2 size={18} /> AI Skill Suggester</CardTitle>
                                 </CardHeader>
                                 <CardContent className="p-4 pt-0 space-y-2">
-                                    <div className="flex items-center gap-2">
-                                        <Input placeholder="Enter Job Title (e.g., Product Manager)" value={skillJobTitle} onChange={(e) => setSkillJobTitle(e.target.value)} />
-                                        <Button onClick={handleSuggestSkills} disabled={loading.skills}>
-                                            {loading.skills ? <Loader2 className="animate-spin" /> : "Suggest"}
-                                        </Button>
-                                    </div>
-                                    {suggestedSkills.length > 0 && (
-                                        <div className="flex flex-wrap gap-2 pt-2">
-                                            {suggestedSkills.map(skill => (
-                                                <Badge key={skill} className="cursor-pointer" onClick={() => { addSkill(skill); setSuggestedSkills(suggestedSkills.filter(i => i !== skill)) }}>
-                                                    {skill} <PlusCircle size={12} className="ml-2" />
-                                                </Badge>
-                                            ))}
-                                        </div>
+                                    {loading.skills ? (
+                                        <div className="flex items-center justify-center p-4"><Loader2 className="animate-spin" /></div>
+                                    ) : (
+                                        suggestedSkills.length > 0 ? (
+                                            <div className="flex flex-wrap gap-2 pt-2">
+                                                {suggestedSkills.map(skill => (
+                                                    <Badge key={skill} className="cursor-pointer" onClick={() => { addSkill(skill); setSuggestedSkills(suggestedSkills.filter(i => i !== skill)) }}>
+                                                        {skill} <PlusCircle size={12} className="ml-2" />
+                                                    </Badge>
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            !resume.personalDetails.jobTitle ? 
+                                            <p className="text-sm text-muted-foreground">Enter a job title in your personal details to get AI suggestions.</p> :
+                                            <p className="text-sm text-muted-foreground">No suggestions found. Try a different job title.</p>
+                                        )
                                     )}
+                                     <Button variant="ghost" onClick={handleSuggestSkills} disabled={loading.skills || !resume.personalDetails.jobTitle}>
+                                        {loading.skills ? <Loader2 className="animate-spin" /> : "Refresh Suggestions"}
+                                    </Button>
                                 </CardContent>
                             </Card>
                         </AccordionContent>
