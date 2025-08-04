@@ -102,35 +102,45 @@ export default function DashboardPage() {
             toast({ variant: 'destructive', title: 'Error', description: 'Could not find resume preview to download.' });
             return;
         }
-
+    
         setLoading(prev => ({ ...prev, download: true }));
         try {
-             const canvas = await html2canvas(previewElement, {
-                allowTaint: true,
+            const canvas = await html2canvas(previewElement, {
                 useCORS: true,
                 scale: 2,
                 backgroundColor: '#ffffff',
             });
-
+    
             const imgData = canvas.toDataURL('image/png');
             const pdf = new jsPDF({
                 orientation: 'portrait',
                 unit: 'pt',
                 format: 'a4'
             });
-
+    
             const pdfWidth = pdf.internal.pageSize.getWidth();
             const pdfHeight = pdf.internal.pageSize.getHeight();
             const canvasWidth = canvas.width;
             const canvasHeight = canvas.height;
             const ratio = canvasWidth / canvasHeight;
-
-            const width = pdfWidth;
-            const height = width / ratio;
-            
-            pdf.addImage(imgData, 'PNG', 0, 0, width, height);
+    
+            let imgHeight = pdfWidth / ratio;
+            let heightLeft = imgHeight;
+    
+            let position = 0;
+    
+            pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
+            heightLeft -= pdfHeight;
+    
+            while (heightLeft >= 0) {
+                position = heightLeft - imgHeight;
+                pdf.addPage();
+                pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
+                heightLeft -= pdfHeight;
+            }
+    
             pdf.save(`Rezyme_${resume.personalDetails.name.replace(/\s+/g, '_')}.pdf`);
-
+    
             toast({ title: 'Success', description: 'Your resume PDF has been downloaded.' });
         } catch (error) {
             console.error(error);
@@ -1174,5 +1184,3 @@ export default function DashboardPage() {
         </div>
     );
 }
-
-    
