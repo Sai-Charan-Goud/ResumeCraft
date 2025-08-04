@@ -225,10 +225,11 @@ export default function DashboardPage() {
     };
 
     const handleShare = (platform: 'facebook' | 'linkedin' | 'whatsapp') => {
-        const url = window.location.href; // In a real app, this would be a public URL
+        // In a real app, you'd want a public URL for the resume
+        const url = typeof window !== 'undefined' ? window.location.href : '';
         const text = `Check out my resume for ${resume.personalDetails.jobTitle}: ${resume.personalDetails.name}`;
         let shareUrl = '';
-
+    
         switch (platform) {
             case 'facebook':
                 shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
@@ -237,11 +238,13 @@ export default function DashboardPage() {
                 shareUrl = `https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(url)}&title=${encodeURIComponent(`My Resume: ${resume.personalDetails.name}`)}&summary=${encodeURIComponent(text)}`;
                 break;
             case 'whatsapp':
-                shareUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(`${text} ${url}`)}`;
+                shareUrl = `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`;
                 break;
         }
-
-        window.open(shareUrl, '_blank', 'noopener,noreferrer');
+    
+        if (shareUrl) {
+            window.open(shareUrl, '_blank', 'noopener,noreferrer');
+        }
     };
     
     const handlePersonalDetailsChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
