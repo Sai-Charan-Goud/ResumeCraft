@@ -106,22 +106,20 @@ export default function DashboardPage() {
         setLoading(prev => ({ ...prev, download: true }));
 
         try {
-            // Ensure all images are loaded
-            const images = Array.from(previewElement.getElementsByTagName('img'));
-            const promises = images.map(img => {
-                if (img.complete) return Promise.resolve();
-                return new Promise<void>(resolve => {
-                    img.onload = () => resolve();
-                    img.onerror = () => resolve(); // Resolve even on error to not block PDF generation
-                });
-            });
-            await Promise.all(promises);
-
-            const canvas = await html2canvas(previewElement, {
+            // Create a temporary, clean container for rendering
+            const container = document.createElement('div');
+            container.style.position = 'absolute';
+            container.style.left = '-9999px';
+            container.innerHTML = previewElement.innerHTML;
+            document.body.appendChild(container);
+            
+            const canvas = await html2canvas(container, {
                 scale: 2,
                 useCORS: true,
-                logging: false, // Disabling logging for cleaner console
+                logging: false,
             });
+
+            document.body.removeChild(container);
 
             const imgData = canvas.toDataURL('image/png');
             const pdf = new jsPDF({
