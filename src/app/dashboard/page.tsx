@@ -105,13 +105,14 @@ export default function DashboardPage() {
 
         setLoading(prev => ({ ...prev, download: true }));
         try {
-            const canvas = await html2canvas(previewElement, {
-                scale: 2,
+             const canvas = await html2canvas(previewElement, {
+                allowTaint: true,
                 useCORS: true,
+                scale: 2,
                 backgroundColor: '#ffffff',
             });
-            const imgData = canvas.toDataURL('image/jpeg', 1.0);
-            
+
+            const imgData = canvas.toDataURL('image/png');
             const pdf = new jsPDF({
                 orientation: 'portrait',
                 unit: 'pt',
@@ -122,24 +123,14 @@ export default function DashboardPage() {
             const pdfHeight = pdf.internal.pageSize.getHeight();
             const canvasWidth = canvas.width;
             const canvasHeight = canvas.height;
-            const canvasAspectRatio = canvasWidth / canvasHeight;
-            const pdfAspectRatio = pdfWidth / pdfHeight;
+            const ratio = canvasWidth / canvasHeight;
 
-            let finalWidth, finalHeight;
-
-            if (canvasAspectRatio > pdfAspectRatio) {
-                finalWidth = pdfWidth;
-                finalHeight = pdfWidth / canvasAspectRatio;
-            } else {
-                finalHeight = pdfHeight;
-                finalWidth = pdfHeight * canvasAspectRatio;
-            }
+            const width = pdfWidth;
+            const height = width / ratio;
             
-            const x = (pdfWidth - finalWidth) / 2;
-            const y = (pdfHeight - finalHeight) / 2;
-            
-            pdf.addImage(imgData, 'JPEG', x, y, finalWidth, finalHeight);
+            pdf.addImage(imgData, 'PNG', 0, 0, width, height);
             pdf.save(`Rezyme_${resume.personalDetails.name.replace(/\s+/g, '_')}.pdf`);
+
             toast({ title: 'Success', description: 'Your resume PDF has been downloaded.' });
         } catch (error) {
             console.error(error);
@@ -1183,3 +1174,5 @@ export default function DashboardPage() {
         </div>
     );
 }
+
+    
