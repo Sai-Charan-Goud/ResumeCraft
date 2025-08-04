@@ -42,7 +42,7 @@ import { Label } from '@/components/ui/label';
 import { useToast } from "@/hooks/use-toast"
 import { importLinkedInProfile } from '@/ai/flows/import-linkedin-profile';
 import { suggestSkills } from '@/ai/flows/suggest-skills';
-import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Sparkles, Wand2, Linkedin, Share2, Eye, Code, Loader2, FileText, Download, Trophy, Star, ChevronDown, FileCode, LogOut, FileImage } from 'lucide-react';
+import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Sparkles, Wand2, Linkedin, Share2, Eye, Code, Loader2, FileText, Download, Trophy, Star, ChevronDown, FileCode, LogOut, FileImage, Facebook } from 'lucide-react';
 import { auth } from '@/lib/firebase';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import html2canvas from 'html2canvas';
@@ -73,6 +73,12 @@ const initialResumeData: ResumeData = {
   ],
   template: 'modern',
 };
+
+// A simple SVG for WhatsApp as it's not in lucide-react
+const WhatsAppIcon = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+);
+
 
 export default function DashboardPage() {
     const [resume, setResume] = useState<ResumeData>(initialResumeData);
@@ -110,13 +116,17 @@ export default function DashboardPage() {
             const container = document.createElement('div');
             container.style.position = 'absolute';
             container.style.left = '-9999px';
-            container.innerHTML = previewElement.innerHTML;
+            // The content to be captured should be clean and not affected by external styles
+            container.innerHTML = `<div class="p-8 bg-white text-black font-sans">${previewElement.innerHTML}</div>`;
             document.body.appendChild(container);
-            
-            const canvas = await html2canvas(container, {
+
+            const canvas = await html2canvas(container.firstChild as HTMLElement, {
                 scale: 2,
                 useCORS: true,
                 logging: false,
+                 onclone: (clonedDoc) => {
+                    // This can be used to modify the cloned document before rendering if needed
+                }
             });
 
             document.body.removeChild(container);
@@ -212,6 +222,26 @@ export default function DashboardPage() {
         a.click();
         URL.revokeObjectURL(url);
         toast({ title: 'Success', description: 'Your resume DOC has been downloaded.' });
+    };
+
+    const handleShare = (platform: 'facebook' | 'linkedin' | 'whatsapp') => {
+        const url = window.location.href; // In a real app, this would be a public URL
+        const text = `Check out my resume for ${resume.personalDetails.jobTitle}: ${resume.personalDetails.name}`;
+        let shareUrl = '';
+
+        switch (platform) {
+            case 'facebook':
+                shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+                break;
+            case 'linkedin':
+                shareUrl = `https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(url)}&title=${encodeURIComponent(`My Resume: ${resume.personalDetails.name}`)}&summary=${encodeURIComponent(text)}`;
+                break;
+            case 'whatsapp':
+                shareUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(`${text} ${url}`)}`;
+                break;
+        }
+
+        window.open(shareUrl, '_blank', 'noopener,noreferrer');
     };
     
     const handlePersonalDetailsChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -1137,11 +1167,27 @@ export default function DashboardPage() {
                                 </DialogFooter>
                             </DialogContent>
                         </Dialog>
-                        <Button
-                            onClick={() => toast({ title: 'Link Copied!', description: `Public resume link for ${resume.personalDetails.name} copied to clipboard.` })}
-                        >
-                            <Share2 className="mr-2" size={16} /> Share
-                        </Button>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                 <Button>
+                                    <Share2 className="mr-2" size={16} /> Share
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuItem onClick={() => handleShare('facebook')}>
+                                    <Facebook className="mr-2 h-4 w-4" />
+                                    <span>Facebook</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleShare('whatsapp')}>
+                                    <WhatsAppIcon className="mr-2 h-4 w-4" />
+                                    <span>WhatsApp</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleShare('linkedin')}>
+                                    <Linkedin className="mr-2 h-4 w-4" />
+                                    <span>LinkedIn</span>
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                                 <Button disabled={loading.download}>
@@ -1201,5 +1247,3 @@ export default function DashboardPage() {
         </div>
     );
 }
-
-    
