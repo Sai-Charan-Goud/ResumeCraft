@@ -26,3 +26,5 @@ export default function RootLayout({
         <HotToaster />
       </body>
     </html>
+  );
+}

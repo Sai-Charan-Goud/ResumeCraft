@@ -88,4 +88,9 @@ export function Header() {
                                 <Link href="/login"><LogIn className="mr-2" /> Login</Link>
                             </Button>
                          )}
-                    
+                    </div>
+                </SheetContent>
+            </Sheet>
+        </header>
+    );
+}

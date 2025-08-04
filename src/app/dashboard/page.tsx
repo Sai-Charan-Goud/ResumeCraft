@@ -1177,3 +1177,9 @@ export default function DashboardPage() {
                     <Editor />
                 </div>
                 <div className="hidden lg:block sticky top-20">
+                    <Preview />
+                </div>
+            </main>
+        </div>
+    );
+}
