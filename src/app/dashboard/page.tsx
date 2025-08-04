@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import type { ResumeData } from '@/lib/types';
@@ -41,9 +42,11 @@ import { Label } from '@/components/ui/label';
 import { useToast } from "@/hooks/use-toast"
 import { importLinkedInProfile } from '@/ai/flows/import-linkedin-profile';
 import { suggestSkills } from '@/ai/flows/suggest-skills';
-import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Sparkles, Wand2, Linkedin, Share2, Eye, Code, Loader2, FileText, Download, Trophy, Star, ChevronDown, FileCode } from 'lucide-react';
+import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Sparkles, Wand2, Linkedin, Share2, Eye, Code, Loader2, FileText, Download, Trophy, Star, ChevronDown, FileCode, LogOut } from 'lucide-react';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
+import { auth } from '@/lib/firebase';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
 
 
 const initialResumeData: ResumeData = {
@@ -58,11 +61,11 @@ const initialResumeData: ResumeData = {
     profilePicture: "https://placehold.co/150x150.png"
   },
   experience: [
-    { id: 'exp1', title: 'Senior Software Engineer', company: 'Tech Corp', dates: '2020 - Present', location: 'New York, NY', description: '- Led a team of 5 engineers in developing a new cloud-native platform.\n- Improved application performance by 30%.' },
-    { id: 'exp2', title: 'Software Engineer', company: 'Innovate LLC', dates: '2018 - 2020', location: 'Austin, TX', description: '- Developed and maintained microservices for the core product.\n- Participated in the full software development lifecycle.' }
+    { id: 'exp1', title: 'Senior Software Engineer', company: 'Tech Corp', dates: '2020 - Present', location: 'New York, NY', description: '- Led a team of 5 engineers in developing a new cloud-native platform.\\n- Improved application performance by 30%.' },
+    { id: 'exp2', title: 'Software Engineer', company: 'Innovate LLC', dates: '2018 - 2020', location: 'Austin, TX', description: '- Developed and maintained microservices for the core product.\\n- Participated in the full software development lifecycle.' }
   ],
   education: [
-    { id: 'edu1', school: 'University of Technology', degree: 'M.S. in Computer Science', dates: '2016 - 2018', description: '- Graduated with honors.\n- Thesis on machine learning algorithms.' },
+    { id: 'edu1', school: 'University of Technology', degree: 'M.S. in Computer Science', dates: '2016 - 2018', description: '- Graduated with honors.\\n- Thesis on machine learning algorithms.' },
   ],
   skills: ['JavaScript', 'React', 'Node.js', 'TypeScript', 'Cloud Computing', 'CI/CD'],
   awardsAndCertifications: [
@@ -74,12 +77,24 @@ const initialResumeData: ResumeData = {
 export default function DashboardPage() {
     const [resume, setResume] = useState<ResumeData>(initialResumeData);
     const [view, setView] = useState<'editor' | 'preview'>('editor');
-    const [loading, setLoading] = useState({ linkedIn: false, skills: false, download: false });
+    const [loading, setLoading] = useState({ linkedIn: false, skills: false, download: false, auth: true });
     const [linkedInUrl, setLinkedInUrl] = useState('');
     const [suggestedSkills, setSuggestedSkills] = useState<string[]>([]);
     const { toast } = useToast();
     const previewRef = useRef<HTMLDivElement>(null);
     const hasFetchedSkills = useRef(false);
+    const router = useRouter();
+
+     useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, (user) => {
+            if (user) {
+                setLoading(prev => ({ ...prev, auth: false }));
+            } else {
+                router.push('/login');
+            }
+        });
+        return () => unsubscribe();
+    }, [router]);
 
      const handleDownloadPdf = async () => {
         const previewElement = previewRef.current;
@@ -341,6 +356,24 @@ export default function DashboardPage() {
         }
     };
 
+    const handleLogout = async () => {
+        try {
+            await signOut(auth);
+            router.push('/login');
+        } catch (error) {
+            console.error("Failed to log out", error);
+            toast({ variant: 'destructive', title: 'Logout Failed', description: 'An error occurred while logging out.' });
+        }
+    };
+
+    if (loading.auth) {
+        return (
+            <div className="flex h-screen items-center justify-center">
+                <Loader2 className="h-12 w-12 animate-spin text-primary" />
+            </div>
+        );
+    }
+
     const Editor = () => (
         <Tabs defaultValue="editor" className="w-full">
             <TabsList className="grid w-full grid-cols-2">
@@ -590,7 +623,7 @@ export default function DashboardPage() {
                                     <h3 className="text-lg font-bold text-slate-800">{exp.title}</h3>
                                     <p className="font-semibold text-slate-600">{exp.company} | {exp.location} | {exp.dates}</p>
                                     <ul className="list-disc pl-5 mt-1 text-sm text-slate-600">
-                                        {exp.description.split('\n').map((line, i) => line && <li key={i}>{line.replace(/^- /, '')}</li>)}
+                                        {exp.description.split('\\n').map((line, i) => line && <li key={i}>{line.replace(/^- /, '')}</li>)}
                                     </ul>
                                 </div>
                             ))}
@@ -602,7 +635,7 @@ export default function DashboardPage() {
                                     <h3 className="text-lg font-bold text-slate-800">{edu.school}</h3>
                                     <p className="font-semibold text-slate-600">{edu.degree} | {edu.dates}</p>
                                     <ul className="list-disc pl-5 mt-1 text-sm text-slate-600">
-                                        {edu.description.split('\n').map((line, i) => line && <li key={i}>{line.replace(/^- /, '')}</li>)}
+                                        {edu.description.split('\\n').map((line, i) => line && <li key={i}>{line.replace(/^- /, '')}</li>)}
                                     </ul>
                                 </div>
                             ))}
@@ -647,7 +680,7 @@ export default function DashboardPage() {
                                     <p>{exp.location}</p>
                                 </div>
                                 <ul className="list-disc pl-5 mt-1 text-sm">
-                                    {exp.description.split('\n').map((line, i) => line && <li key={i}>{line.replace(/^- /, '')}</li>)}
+                                    {exp.description.split('\\n').map((line, i) => line && <li key={i}>{line.replace(/^- /, '')}</li>)}
                                 </ul>
                             </div>
                         ))}
@@ -661,7 +694,7 @@ export default function DashboardPage() {
                                 </div>
                                 <p className="italic">{edu.degree}</p>
                                 <ul className="list-disc pl-5 mt-1 text-sm">
-                                    {edu.description.split('\n').map((line, i) => line && <li key={i}>{line.replace(/^- /, '')}</li>)}
+                                    {edu.description.split('\\n').map((line, i) => line && <li key={i}>{line.replace(/^- /, '')}</li>)}
                                 </ul>
                             </div>
                         ))}
@@ -718,7 +751,7 @@ export default function DashboardPage() {
                                         <h3 className="text-lg font-bold text-slate-800">{exp.title}</h3>
                                         <p className="font-semibold text-slate-600 text-sm">{exp.company} | {exp.location} | {exp.dates}</p>
                                         <ul className="list-disc pl-5 mt-1 text-sm text-slate-600">
-                                            {exp.description.split('\n').map((line, i) => line && <li key={i}>{line.replace(/^- /, '')}</li>)}
+                                            {exp.description.split('\\n').map((line, i) => line && <li key={i}>{line.replace(/^- /, '')}</li>)}
                                         </ul>
                                     </div>
                                 ))}
@@ -730,7 +763,7 @@ export default function DashboardPage() {
                                         <h3 className="text-lg font-bold text-slate-800">{edu.school}</h3>
                                         <p className="font-semibold text-slate-600 text-sm">{edu.degree} | {edu.dates}</p>
                                         <ul className="list-disc pl-5 mt-1 text-sm text-slate-600">
-                                            {edu.description.split('\n').map((line, i) => line && <li key={i}>{line.replace(/^- /, '')}</li>)}
+                                            {edu.description.split('\\n').map((line, i) => line && <li key={i}>{line.replace(/^- /, '')}</li>)}
                                         </ul>
                                     </div>
                                 ))}
@@ -776,7 +809,7 @@ export default function DashboardPage() {
                                         <p className="text-md">{exp.company}</p>
                                         <p className="text-xs text-muted-foreground">{exp.dates} | {exp.location}</p>
                                         <ul className="mt-1 text-sm space-y-1">
-                                             {exp.description.split('\n').map((line, i) => line && <li key={i}>{line.replace(/^- /, '')}</li>)}
+                                             {exp.description.split('\\n').map((line, i) => line && <li key={i}>{line.replace(/^- /, '')}</li>)}
                                         </ul>
                                     </div>
                                 ))}
@@ -837,7 +870,7 @@ export default function DashboardPage() {
                                     <h3 className="text-md font-bold text-slate-800">{exp.title} @ {exp.company}</h3>
                                     <p className="text-xs text-slate-500 mb-1">{exp.dates} | {exp.location}</p>
                                     <ul className="pl-5">
-                                        {exp.description.split('\n').map((line, i) => line && <li key={i} className="before:content-['>_'] before:mr-2">{line.replace(/^- /, '')}</li>)}
+                                        {exp.description.split('\\n').map((line, i) => line && <li key={i} className="before:content-['>_'] before:mr-2">{line.replace(/^- /, '')}</li>)}
                                     </ul>
                                 </div>
                             ))}
@@ -903,7 +936,7 @@ export default function DashboardPage() {
                                         <p className="text-sm italic">{exp.location}</p>
                                      </div>
                                     <ul className="list-disc pl-6 mt-1 text-sm text-slate-600">
-                                        {exp.description.split('\n').map((line, i) => line && <li key={i}>{line.replace(/^- /, '')}</li>)}
+                                        {exp.description.split('\\n').map((line, i) => line && <li key={i}>{line.replace(/^- /, '')}</li>)}
                                     </ul>
                                 </div>
                             ))}
@@ -975,7 +1008,7 @@ export default function DashboardPage() {
                                             <h3 className="font-bold">{exp.title}</h3>
                                             <p className="text-sm italic">{exp.company} | {exp.dates}</p>
                                             <ul className="list-disc pl-5 mt-1 text-sm">
-                                                {exp.description.split('\n').map((line, i) => line && <li key={i}>{line.replace(/^- /, '')}</li>)}
+                                                {exp.description.split('\\n').map((line, i) => line && <li key={i}>{line.replace(/^- /, '')}</li>)}
                                             </ul>
                                         </div>
                                     ))}
@@ -1037,7 +1070,7 @@ export default function DashboardPage() {
                                     <h3 className="text-lg font-bold">{exp.title}</h3>
                                     <p className="italic text-sm">{exp.company} | {exp.location} | {exp.dates}</p>
                                     <ul className="list-disc pl-5 mt-1 text-sm text-slate-600">
-                                        {exp.description.split('\n').map((line, i) => line && <li key={i}>{line.replace(/^- /, '')}</li>)}
+                                        {exp.description.split('\\n').map((line, i) => line && <li key={i}>{line.replace(/^- /, '')}</li>)}
                                     </ul>
                                 </div>
                             ))}
@@ -1114,6 +1147,9 @@ export default function DashboardPage() {
                                 </DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
+                        <Button variant="outline" onClick={handleLogout}>
+                            <LogOut className="mr-2" size={16} /> Logout
+                        </Button>
                     </div>
                 </div>
             </header>
@@ -1141,9 +1177,3 @@ export default function DashboardPage() {
                     <Editor />
                 </div>
                 <div className="hidden lg:block sticky top-20">
-                    <Preview />
-                </div>
-            </main>
-        </div>
-    );
-}

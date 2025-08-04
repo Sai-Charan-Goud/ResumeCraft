@@ -1,7 +1,13 @@
+
+"use client"
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle } from './ui/sheet';
-import { Menu, FileText } from 'lucide-react';
+import { Menu, FileText, LogIn, LogOut } from 'lucide-react';
+import { onAuthStateChanged, signOut, User } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 const Logo = () => (
     <Link href="/" className="flex items-center gap-2" prefetch={false}>
@@ -11,16 +17,42 @@ const Logo = () => (
 );
 
 export function Header() {
+    const [user, setUser] = useState<User | null>(null);
+    const router = useRouter();
+
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+            setUser(currentUser);
+        });
+        return () => unsubscribe();
+    }, []);
+
+    const handleLogout = async () => {
+        await signOut(auth);
+        router.push('/');
+    };
+
     return (
         <header className="px-4 lg:px-6 h-16 flex items-center bg-card border-b">
             <Logo />
-            <nav className="ml-auto hidden lg:flex gap-4 sm:gap-6">
+            <nav className="ml-auto hidden lg:flex gap-4 sm:gap-6 items-center">
                 <Link href="/#features" className="text-sm font-medium hover:underline underline-offset-4" prefetch={false}>
                     Features
                 </Link>
-                <Button asChild>
-                    <Link href="/dashboard">Create Your Resume</Link>
-                </Button>
+                {user ? (
+                    <>
+                         <Button asChild>
+                             <Link href="/dashboard">Dashboard</Link>
+                         </Button>
+                         <Button variant="ghost" onClick={handleLogout}>
+                            <LogOut className="mr-2" /> Logout
+                        </Button>
+                    </>
+                ) : (
+                    <Button asChild>
+                        <Link href="/login"><LogIn className="mr-2" /> Login</Link>
+                    </Button>
+                )}
             </nav>
             <Sheet>
                 <SheetTrigger asChild>
@@ -42,12 +74,18 @@ export function Header() {
                                 </Link>
                            </Button>
                         </nav>
-                         <Button asChild className="mt-4">
-                            <Link href="/dashboard">Create Your Resume</Link>
-                        </Button>
-                    </div>
-                </SheetContent>
-            </Sheet>
-        </header>
-    );
-}
+                         {user ? (
+                             <>
+                                <Button asChild className="mt-4">
+                                    <Link href="/dashboard">Dashboard</Link>
+                                </Button>
+                                <Button variant="ghost" onClick={handleLogout} className="justify-start">
+                                    <LogOut className="mr-2" /> Logout
+                                </Button>
+                             </>
+                         ) : (
+                             <Button asChild className="mt-4">
+                                <Link href="/login"><LogIn className="mr-2" /> Login</Link>
+                            </Button>
+                         )}
+                    
