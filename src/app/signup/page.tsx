@@ -8,7 +8,9 @@ import {
   createUserWithEmailAndPassword,
   signInWithPhoneNumber,
   RecaptchaVerifier,
-  ConfirmationResult
+  ConfirmationResult,
+  linkWithPhoneNumber,
+  updatePassword,
 } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
@@ -31,7 +33,7 @@ export default function SignupPage() {
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
   const [loading, setLoading] = useState(false);
-  const [otpSent, setOtpSent] = useState(false);
+  const [step, setStep] = useState<'credentials' | 'otp'>('credentials');
   const router = useRouter();
   const { toast } = useToast();
 
@@ -62,14 +64,15 @@ export default function SignupPage() {
     }
   };
 
-  const handlePhoneSignup = async (e: React.FormEvent) => {
+  const handlePhonePasswordSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
       const recaptchaVerifier = setupRecaptcha();
+      // We will sign in the user anonymously first to link the phone number
       const confirmationResult = await signInWithPhoneNumber(auth, `+${phone}`, recaptchaVerifier);
       window.confirmationResult = confirmationResult;
-      setOtpSent(true);
+      setStep('otp');
       toast({ title: 'OTP Sent', description: 'Please check your phone for the OTP.' });
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Failed to send OTP', description: error.message });
@@ -78,14 +81,37 @@ export default function SignupPage() {
     }
   };
 
+  const handlePhoneOtpSignup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const recaptchaVerifier = setupRecaptcha();
+      const confirmationResult = await signInWithPhoneNumber(auth, `+${phone}`, recaptchaVerifier);
+      window.confirmationResult = confirmationResult;
+      setStep('otp');
+      toast({ title: 'OTP Sent', description: 'Please check your phone for the OTP.' });
+    } catch (error: any) {
+      toast({ variant: 'destructive', title: 'Failed to send OTP', description: error.message });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+
   const handleOtpVerify = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
         if(window.confirmationResult) {
-            await window.confirmationResult.confirm(otp);
+            const result = await window.confirmationResult.confirm(otp);
+            const user = result.user;
+            if (password) { // This is for the phone + password flow
+                await updatePassword(user, password);
+            }
             toast({ title: 'Success', description: 'Account created and logged in.' });
             router.push('/dashboard');
+        } else {
+            throw new Error("Could not verify OTP. Please try again.");
         }
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'OTP Verification Failed', description: error.message });
@@ -93,6 +119,13 @@ export default function SignupPage() {
       setLoading(false);
     }
   };
+
+  const resetForm = () => {
+    setPhone('');
+    setPassword('');
+    setOtp('');
+    setStep('credentials');
+  }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-secondary">
@@ -106,36 +139,59 @@ export default function SignupPage() {
           <CardDescription>Join Rezyme to build your professional resume.</CardDescription>
         </CardHeader>
         <CardContent>
-          <Tabs defaultValue="email">
-            <TabsList className="grid w-full grid-cols-2">
+          <Tabs defaultValue="email" onValueChange={resetForm}>
+            <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="email">Email</TabsTrigger>
-              <TabsTrigger value="phone">Phone</TabsTrigger>
+              <TabsTrigger value="phone">Phone (OTP)</TabsTrigger>
+              <TabsTrigger value="phone-password">Phone + Password</TabsTrigger>
             </TabsList>
+
             <TabsContent value="email">
-              <form onSubmit={handleEmailSignup} className="space-y-4">
+              <form onSubmit={handleEmailSignup} className="space-y-4 pt-4">
                 <Input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
                 <Input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required />
                 <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? <Loader2 className="animate-spin" /> : 'Sign Up'}
+                  {loading ? <Loader2 className="animate-spin" /> : 'Sign Up with Email'}
                 </Button>
               </form>
             </TabsContent>
+
             <TabsContent value="phone">
-              {!otpSent ? (
-                <form onSubmit={handlePhoneSignup} className="space-y-4">
-                  <Input type="tel" placeholder="Phone Number (e.g. 11234567890)" value={phone} onChange={(e) => setPhone(e.target.value)} required />
-                  <Button type="submit" className="w-full" disabled={loading}>
-                    {loading ? <Loader2 className="animate-spin" /> : 'Send OTP'}
-                  </Button>
-                </form>
-              ) : (
-                <form onSubmit={handleOtpVerify} className="space-y-4">
-                  <Input type="text" placeholder="Enter OTP" value={otp} onChange={(e) => setOtp(e.target.value)} required />
-                  <Button type="submit" className="w-full" disabled={loading}>
-                    {loading ? <Loader2 className="animate-spin" /> : 'Verify OTP & Sign Up'}
-                  </Button>
-                </form>
-              )}
+                {step === 'credentials' ? (
+                    <form onSubmit={handlePhoneOtpSignup} className="space-y-4 pt-4">
+                        <Input type="tel" placeholder="Phone Number (e.g. 11234567890)" value={phone} onChange={(e) => setPhone(e.target.value)} required />
+                        <Button type="submit" className="w-full" disabled={loading}>
+                            {loading ? <Loader2 className="animate-spin" /> : 'Send OTP'}
+                        </Button>
+                    </form>
+                ) : (
+                    <form onSubmit={handleOtpVerify} className="space-y-4 pt-4">
+                        <Input type="text" placeholder="Enter OTP" value={otp} onChange={(e) => setOtp(e.target.value)} required />
+                        <Button type="submit" className="w-full" disabled={loading}>
+                            {loading ? <Loader2 className="animate-spin" /> : 'Verify OTP & Sign Up'}
+                        </Button>
+                    </form>
+                )}
+            </TabsContent>
+
+            <TabsContent value="phone-password">
+                {step === 'credentials' ? (
+                    <form onSubmit={handlePhonePasswordSignup} className="space-y-4 pt-4">
+                        <Input type="tel" placeholder="Phone Number (e.g. 11234567890)" value={phone} onChange={(e) => setPhone(e.target.value)} required />
+                        <Input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                        <Button type="submit" className="w-full" disabled={loading}>
+                            {loading ? <Loader2 className="animate-spin" /> : 'Send OTP'}
+                        </Button>
+                    </form>
+                ) : (
+                     <form onSubmit={handleOtpVerify} className="space-y-4 pt-4">
+                        <p className="text-sm text-center text-muted-foreground">Verifying phone: +{phone}</p>
+                        <Input type="text" placeholder="Enter OTP" value={otp} onChange={(e) => setOtp(e.target.value)} required />
+                        <Button type="submit" className="w-full" disabled={loading}>
+                            {loading ? <Loader2 className="animate-spin" /> : 'Verify & Create Account'}
+                        </Button>
+                    </form>
+                )}
             </TabsContent>
           </Tabs>
           <div className="mt-4 text-center text-sm">

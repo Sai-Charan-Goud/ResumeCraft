@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -70,7 +71,15 @@ export default function LoginPage() {
       setOtpSent(true);
       toast({ title: 'OTP Sent', description: 'Please check your phone for the OTP.' });
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Failed to send OTP', description: error.message });
+      // This is a common error, so we give a more helpful message.
+      if (error.code === 'auth/invalid-phone-number') {
+           toast({ variant: 'destructive', title: 'Login Failed', description: "Invalid phone number. Please include the country code (e.g., 1 for USA)." });
+      } else if (error.code === 'auth/too-many-requests') {
+          toast({ variant: 'destructive', title: 'Login Failed', description: "Too many requests. Please try again later." });
+      }
+      else {
+        toast({ variant: 'destructive', title: 'Failed to send OTP', description: error.message });
+      }
     } finally {
       setLoading(false);
     }
@@ -86,12 +95,20 @@ export default function LoginPage() {
         router.push('/dashboard');
       }
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'OTP Verification Failed', description: error.message });
+      toast({ variant: 'destructive', title: 'OTP Verification Failed', description: "The OTP is invalid or has expired. Please try again." });
     } finally {
       setLoading(false);
     }
   };
   
+  const resetForm = () => {
+    setPhone('');
+    setOtp('');
+    setOtpSent(false);
+    setEmail('');
+    setPassword('');
+  }
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-secondary">
       <Card className="w-full max-w-md">
@@ -104,13 +121,13 @@ export default function LoginPage() {
           <CardDescription>Log in to continue to your dashboard.</CardDescription>
         </CardHeader>
         <CardContent>
-          <Tabs defaultValue="email">
+          <Tabs defaultValue="email" onValueChange={resetForm}>
             <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="email">Email</TabsTrigger>
-              <TabsTrigger value="phone">Phone</TabsTrigger>
+              <TabsTrigger value="email">Email & Password</TabsTrigger>
+              <TabsTrigger value="phone">Phone (OTP)</TabsTrigger>
             </TabsList>
             <TabsContent value="email">
-              <form onSubmit={handleEmailLogin} className="space-y-4">
+              <form onSubmit={handleEmailLogin} className="space-y-4 pt-4">
                 <Input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
                 <Input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required />
                 <Button type="submit" className="w-full" disabled={loading}>
@@ -120,14 +137,14 @@ export default function LoginPage() {
             </TabsContent>
             <TabsContent value="phone">
               {!otpSent ? (
-                <form onSubmit={handlePhoneLogin} className="space-y-4">
+                <form onSubmit={handlePhoneLogin} className="space-y-4 pt-4">
                   <Input type="tel" placeholder="Phone Number (e.g. 11234567890)" value={phone} onChange={(e) => setPhone(e.target.value)} required />
                   <Button type="submit" className="w-full" disabled={loading}>
                     {loading ? <Loader2 className="animate-spin" /> : 'Send OTP'}
                   </Button>
                 </form>
               ) : (
-                <form onSubmit={handleOtpVerify} className="space-y-4">
+                <form onSubmit={handleOtpVerify} className="space-y-4 pt-4">
                   <Input type="text" placeholder="Enter OTP" value={otp} onChange={(e) => setOtp(e.target.value)} required />
                   <Button type="submit" className="w-full" disabled={loading}>
                     {loading ? <Loader2 className="animate-spin" /> : 'Verify OTP & Log In'}
