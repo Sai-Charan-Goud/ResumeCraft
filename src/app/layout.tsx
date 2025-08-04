@@ -4,8 +4,8 @@ import { Toaster } from "@/components/ui/toaster"
 import { Toaster as HotToaster } from 'react-hot-toast';
 
 export const metadata: Metadata = {
-  title: 'Rezyme',
-  description: 'Build your professional digital resume with Rezyme.',
+  title: 'ResumeCraft',
+  description: 'Build your professional digital resume with ResumeCraft.',
 };
 
 export default function RootLayout({

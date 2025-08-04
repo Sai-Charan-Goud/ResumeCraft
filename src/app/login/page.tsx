@@ -57,7 +57,7 @@ export default function LoginPage() {
         <CardHeader className="text-center">
             <div className="flex justify-center items-center gap-2 mb-4">
               <FileText className="h-8 w-8 text-primary" />
-              <span className="text-2xl font-semibold font-headline">Rezyme</span>
+              <span className="text-2xl font-semibold font-headline">ResumeCraft</span>
             </div>
           <CardTitle>Welcome Back</CardTitle>
           <CardDescription>Log in to continue to your dashboard.</CardDescription>

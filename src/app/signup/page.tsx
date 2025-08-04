@@ -62,10 +62,10 @@ export default function SignupPage() {
         <CardHeader className="text-center">
             <div className="flex justify-center items-center gap-2 mb-4">
               <FileText className="h-8 w-8 text-primary" />
-              <span className="text-2xl font-semibold font-headline">Rezyme</span>
+              <span className="text-2xl font-semibold font-headline">ResumeCraft</span>
             </div>
           <CardTitle>Create an Account</CardTitle>
-          <CardDescription>Join Rezyme to build your professional resume.</CardDescription>
+          <CardDescription>Join ResumeCraft to build your professional resume.</CardDescription>
         </CardHeader>
         <CardContent>
             <form onSubmit={handleEmailSignup} className="space-y-4 pt-4">

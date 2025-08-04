@@ -16,7 +16,7 @@ export default function Home() {
               <div className="flex flex-col justify-center space-y-4">
                 <div className="space-y-2">
                   <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline">
-                    Craft Your Professional Story with Rezyme
+                    Craft Your Professional Story with ResumeCraft
                   </h1>
                   <p className="max-w-[600px] text-muted-foreground md:text-xl">
                     Build a stunning digital resume in minutes. Leverage AI-powered suggestions and seamless LinkedIn imports to stand out.
@@ -83,7 +83,7 @@ export default function Home() {
               <Card className="shadow-lg">
                 <CardContent className="p-6 grid gap-4">
                   <div className="flex items-center gap-4">
-                     <div className="bg-primary/10 text-primary p-3 rounded-full">
+                    <div className="bg-primary/10 text-primary p-3 rounded-full">
                       <Linkedin className="h-6 w-6" />
                     </div>
                     <h3 className="text-lg font-bold">LinkedIn Import</h3>
@@ -98,7 +98,7 @@ export default function Home() {
         </section>
       </main>
       <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t">
-        <p className="text-xs text-muted-foreground">&copy; {new Date().getFullYear()} Rezyme. All rights reserved.</p>
+        <p className="text-xs text-muted-foreground">&copy; {new Date().getFullYear()} ResumeCraft. All rights reserved.</p>
         <nav className="sm:ml-auto flex gap-4 sm:gap-6">
           <Link href="#" className="text-xs hover:underline underline-offset-4" prefetch={false}>
             Terms of Service

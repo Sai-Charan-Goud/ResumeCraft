@@ -158,7 +158,7 @@ export default function DashboardPage() {
                 heightLeft -= pdfHeight;
             }
 
-            pdf.save(`Rezyme_${resume.personalDetails.name.replace(/\s+/g, '_')}.pdf`);
+            pdf.save(`ResumeCraft_${resume.personalDetails.name.replace(/\s+/g, '_')}.pdf`);
             toast({ title: 'Success', description: 'Your resume PDF has been downloaded.' });
         } catch (error) {
             console.error(error);
@@ -195,7 +195,7 @@ export default function DashboardPage() {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `Rezyme_${resume.personalDetails.name.replace(/\s+/g, '_')}.html`;
+        a.download = `ResumeCraft_${resume.personalDetails.name.replace(/\s+/g, '_')}.html`;
         a.click();
         URL.revokeObjectURL(url);
         toast({ title: 'Success', description: 'Your resume HTML has been downloaded.' });
@@ -218,7 +218,7 @@ export default function DashboardPage() {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `Rezyme_${resume.personalDetails.name.replace(/\s+/g, '_')}.doc`;
+        a.download = `ResumeCraft_${resume.personalDetails.name.replace(/\s+/g, '_')}.doc`;
         a.click();
         URL.revokeObjectURL(url);
         toast({ title: 'Success', description: 'Your resume DOC has been downloaded.' });
@@ -1145,7 +1145,7 @@ export default function DashboardPage() {
                 <div className="container mx-auto px-4 h-16 flex items-center justify-between">
                     <Link href="/" className="flex items-center gap-2" prefetch={false}>
                         <FileText className="h-6 w-6 text-primary" />
-                        <span className="text-lg font-semibold font-headline">Rezyme</span>
+                        <span className="text-lg font-semibold font-headline">ResumeCraft</span>
                     </Link>
                     <div className="flex items-center gap-2">
                         <Dialog>
