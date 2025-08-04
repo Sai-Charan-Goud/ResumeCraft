@@ -42,9 +42,11 @@ import { Label } from '@/components/ui/label';
 import { useToast } from "@/hooks/use-toast"
 import { importLinkedInProfile } from '@/ai/flows/import-linkedin-profile';
 import { suggestSkills } from '@/ai/flows/suggest-skills';
-import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Sparkles, Wand2, Linkedin, Share2, Eye, Code, Loader2, FileText, Download, Trophy, Star, ChevronDown, FileCode, LogOut } from 'lucide-react';
+import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Sparkles, Wand2, Linkedin, Share2, Eye, Code, Loader2, FileText, Download, Trophy, Star, ChevronDown, FileCode, LogOut, FileImage } from 'lucide-react';
 import { auth } from '@/lib/firebase';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
 
 
 const initialResumeData: ResumeData = {
@@ -93,6 +95,70 @@ export default function DashboardPage() {
         });
         return () => unsubscribe();
     }, [router]);
+
+    const handleDownloadPdf = async () => {
+        const previewElement = previewRef.current;
+        if (!previewElement) {
+            toast({ variant: 'destructive', title: 'Error', description: 'Could not find resume preview to download.' });
+            return;
+        }
+
+        setLoading(prev => ({ ...prev, download: true }));
+
+        try {
+            // Ensure all images are loaded
+            const images = Array.from(previewElement.getElementsByTagName('img'));
+            const promises = images.map(img => {
+                if (img.complete) return Promise.resolve();
+                return new Promise<void>(resolve => {
+                    img.onload = () => resolve();
+                    img.onerror = () => resolve(); // Resolve even on error to not block PDF generation
+                });
+            });
+            await Promise.all(promises);
+
+            const canvas = await html2canvas(previewElement, {
+                scale: 2,
+                useCORS: true,
+                logging: false, // Disabling logging for cleaner console
+            });
+
+            const imgData = canvas.toDataURL('image/png');
+            const pdf = new jsPDF({
+                orientation: 'portrait',
+                unit: 'pt',
+                format: 'a4',
+            });
+
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            const pdfHeight = pdf.internal.pageSize.getHeight();
+            const canvasWidth = canvas.width;
+            const canvasHeight = canvas.height;
+            const ratio = canvasWidth / canvasHeight;
+            const imgHeight = pdfWidth / ratio;
+            
+            let heightLeft = imgHeight;
+            let position = 0;
+
+            pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
+            heightLeft -= pdfHeight;
+
+            while (heightLeft > 0) {
+                position = heightLeft - imgHeight;
+                pdf.addPage();
+                pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
+                heightLeft -= pdfHeight;
+            }
+
+            pdf.save(`Rezyme_${resume.personalDetails.name.replace(/\s+/g, '_')}.pdf`);
+            toast({ title: 'Success', description: 'Your resume PDF has been downloaded.' });
+        } catch (error) {
+            console.error(error);
+            toast({ variant: 'destructive', title: 'Download Failed', description: 'An error occurred while generating the PDF.' });
+        } finally {
+            setLoading(prev => ({ ...prev, download: false }));
+        }
+    };
 
     const handleDownloadHtml = () => {
         const previewElement = previewRef.current;
@@ -537,7 +603,15 @@ export default function DashboardPage() {
     );
 
     const Preview = () => (
-        <Card className="w-full aspect-[8.5/11] overflow-y-auto shadow-lg">
+        <Card className="w-full aspect-[8.5/11] overflow-y-auto shadow-lg relative">
+             {loading.download && (
+                <div className="absolute inset-0 bg-white/80 flex items-center justify-center z-10">
+                    <div className="text-center">
+                        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+                        <p className="mt-4 text-lg font-medium text-primary">Generating PDF...</p>
+                    </div>
+                </div>
+            )}
             <div ref={previewRef} className="p-8 bg-white text-black font-sans">
                 {/* Modern Template */}
                 {resume.template === 'modern' && (
@@ -1072,12 +1146,17 @@ export default function DashboardPage() {
                         </Button>
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <Button>
-                                    <Download className="mr-2" size={16} />Download
+                                <Button disabled={loading.download}>
+                                    {loading.download ? <Loader2 className="animate-spin mr-2" /> : <Download className="mr-2" size={16} />}
+                                    Download
                                     <ChevronDown className="ml-2 h-4 w-4" />
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
+                                <DropdownMenuItem onClick={handleDownloadPdf}>
+                                    <FileImage className="mr-2 h-4 w-4" />
+                                    <span>PDF</span>
+                                </DropdownMenuItem>
                                 <DropdownMenuItem onClick={handleDownloadHtml}>
                                     <FileCode className="mr-2 h-4 w-4" />
                                     <span>HTML</span>
